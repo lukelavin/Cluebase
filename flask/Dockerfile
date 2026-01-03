@@ -1,25 +1,23 @@
-# base image
-FROM python:3.7.2-alpine
+FROM python:3.11-alpine
 
-# install dependencies
 RUN apk update && \
-    apk add --virtual build-deps gcc python-dev musl-dev && \
-    apk add postgresql-dev && \
-    apk add netcat-openbsd
+    apk add --no-cache \
+        gcc \
+        python3-dev \
+        musl-dev \
+        postgresql-dev \
+        libpq \
+        netcat-openbsd
 
-# set working directory
 WORKDIR /usr/src/app
 
-# add and install requirements
-COPY ./requirements.txt /usr/src/app/requirements.txt
-RUN pip install -r requirements.txt
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt
 
-# add entrypoint.sh
-COPY ./entrypoint.sh /usr/src/app/entrypoint.sh
-RUN ["chmod", "+x", "/usr/src/app/entrypoint.sh"]
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh
 
-# add app
-COPY . /usr/src/app
+COPY . .
 
-# run server
-CMD ["/usr/src/app/entrypoint.sh"]
+CMD ["./entrypoint.sh"]

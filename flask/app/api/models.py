@@ -61,11 +61,11 @@ class Games(db.Model):
     score3 = db.Column(db.Integer)
 
     def __repr__(self):
-        return f'Game [id = {self.id}, episode_num = {episode_num}, ' + \
-                f'season_id = {season_id}, air_date = {air_date}, notes = {notes}, ' + \
-                f'contestant1 = {contestant1}, contestant2 = {contestant2}, ' + \
-                f'contestant3 = {contestant3}, winner = {winner}, score1 = {score1}, ' + \
-                f'score2 = {score2}, score3 = {score3}]'
+        return f'Game [id = {self.id}, episode_num = {self.episode_num}, ' + \
+                f'season_id = {self.season_id}, air_date = {self.air_date}, notes = {self.notes}, ' + \
+                f'contestant1 = {self.contestant1}, contestant2 = {self.contestant2}, ' + \
+                f'contestant3 = {self.contestant3}, winner = {self.winner}, score1 = {self.score1}, ' + \
+                f'score2 = {self.score2}, score3 = {self.score3}]'
 
     def to_json(self):
         return {

@@ -5,6 +5,7 @@ from flask import Flask, jsonify
 from flask_restful import Resource, Api
 from flask_sqlalchemy import SQLAlchemy
 from flask_caching import Cache
+from flask_cors import CORS
 
 
 # instantiate the db
@@ -17,6 +18,8 @@ def create_app(script_info=None):
 
     # instantiate the app
     app = Flask(__name__)
+
+    CORS(app, resources={r"/*": {"origins": "*"}})
 
     # set config
     app_settings = os.getenv('APP_SETTINGS')
