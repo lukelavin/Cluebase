@@ -1,7 +1,8 @@
-Flask==1.0.2
-Flask-RESTful==0.3.7
-Flask-SQLAlchemy==2.3.2
-psycopg2-binary==2.7.7
-Flask-Caching==1.7.2
-gunicorn==19.9.0
-redis==3.1.0
+Flask==3.0.0
+Flask-RESTful==0.3.10
+Flask-SQLAlchemy==3.1.1
+psycopg[binary]==3.3.2
+Flask-Caching==2.1.0
+gunicorn==21.2.0
+redis==5.0.1
+flask-cors==4.0.0  

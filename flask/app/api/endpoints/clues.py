@@ -1,14 +1,13 @@
 import random
 
 from flask import Blueprint, request
+
 from flask_restful import Resource, Api
-from sqlalchemy import func, or_
+from sqlalchemy import func
 
 from app import db, cache
 from app.api.models import Clues
-from app.api.exceptions import LimitNotANumberError, LimitOverMaxError, \
-                               OffsetNotANumberError, OrderByInvalidError, \
-                               SortInvalidError, IdNotFoundError
+from app.api.exceptions import LimitNotANumberError, LimitOverMaxError, IdNotFoundError
 
 clues_blueprint = Blueprint('clues', __name__)
 api = Api(clues_blueprint)
@@ -27,30 +26,13 @@ def get_clues(limit, offset, order_by, sort):
         'response' : Clues.response
     }
 
-    ####
-    # Checking for exceptions
-    ####
-
-    digits = '0123456789'
-    for c in str(limit):
-        if digits.find(c) == -1:
-            raise LimitNotANumberError('"Limit" query parameter is not a valid number')
-    if int(limit) > 1000:
-        raise LimitOverMaxError('Requested too many resources. Maximum "limit" is 1000')
-    for c in str(offset):
-        if digits.find(c) == -1:
-            raise OffsetNotANumberError('"offset" query parameter is not a valid number')
-    if string_to_col.get(order_by, 'none') == 'none':
-        raise OrderByInvalidError('"order_by" query parameter is invalid')
-    if sort != 'asc' and sort != 'desc':
-        raise SortInvalidError('"sort" query parameter must be "asc" or "desc"')
-
     if sort == 'asc':
         return [clue.to_json() for clue in Clues.query
         .order_by(string_to_col[order_by])
         .limit(limit)
         .offset(offset)
         .all()]
+    
     if sort == 'desc':
         return [clue.to_json() for clue in Clues.query
         .order_by(string_to_col[order_by].desc())
@@ -62,18 +44,28 @@ def get_clues(limit, offset, order_by, sort):
 # TODO: search category and/or value
 class CluesList(Resource):
     def get(self):
-        limit = request.args.get('limit', 50)
-        offset = request.args.get('offset', 0)
-        order_by = request.args.get('order_by', 'id')
-        sort = request.args.get('sort', 'asc')
+        # handle the int queries
         try:
-            result = get_clues(limit, offset, order_by, sort)
-        except Exception as e:
+            limit = min(int(request.args.get('limit', 50)), 1000)
+            offset = request.args.get('offset', 0)
+        except ValueError:
             return {
                 'status' : 'failure',
-                'error': repr(e)
+                'error': repr('Limit and/or offset query parameter is not a valid number')
             }, 400
+        
+        order_by = request.args.get('order_by', 'id')
+        sort = request.args.get('sort', 'asc')
 
+        #handle the string queries
+        valid_columns = ['id', 'game_id', 'value', 'daily_double', 'round', 'category', 'clue', 'response']
+        if order_by not in valid_columns:
+            return {'status': 'failure', 'error': f'Invalid order_by. Must be one of: {valid_columns}'}, 400
+        if sort != 'asc' and sort != 'desc':
+            return {'status': 'failure', 'error': f'The "sort" query must either be "asc" or "desc"'}, 400
+
+        result = get_clues(limit, offset, order_by, sort)
+        
         return {
             'status' : 'success',
             'data': result
@@ -116,9 +108,15 @@ def get_clue_random(limit, category, difficulty):
 
     if category is None and difficulty is None:
         results = []
-        max = Clues.query.with_entities(func.max(Clues.id)).first()[0]
-        usedIds = [0]
+        helper = Clues.query.with_entities(func.max(Clues.id)).first()
+        max = None
+        if not helper:
+            raise IdNotFoundError('The max doesnt exist or something')
+        else:
+            max = helper[0]
 
+        usedIds = [0]
+        
         randId = 0
         randResult = []
 

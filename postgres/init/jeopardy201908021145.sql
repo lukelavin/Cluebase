@@ -366827,7 +366827,6 @@ COPY public.clues (id, game_id, value, daily_double, round, category, clue, resp
 367364	6314	2000	f	DJ!	THE "PITS"	Both cyanide & laetrile are an extract of them	apricot pits
 \.
 
-
 --
 -- Data for Name: contestants; Type: TABLE DATA; Schema: public; Owner: postgres
 --

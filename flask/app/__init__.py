@@ -5,6 +5,7 @@ from flask import Flask, jsonify
 from flask_restful import Resource, Api
 from flask_sqlalchemy import SQLAlchemy
 from flask_caching import Cache
+from flask_cors import CORS
 
 
 # instantiate the db
@@ -17,6 +18,8 @@ def create_app(script_info=None):
 
     # instantiate the app
     app = Flask(__name__)
+
+    CORS(app, resources={r"/*": {"origins": "*"}})
 
     # set config
     app_settings = os.getenv('APP_SETTINGS')
@@ -39,6 +42,8 @@ def create_app(script_info=None):
     app.register_blueprint(clues_blueprint)
     from app.api.endpoints.categories import categories_blueprint
     app.register_blueprint(categories_blueprint)
+    from app.api.endpoints.board import board_blueprint
+    app.register_blueprint(board_blueprint)
 
     # shell context for flask cli
     @app.shell_context_processor
