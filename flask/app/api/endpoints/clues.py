@@ -3,13 +3,11 @@ import random
 from flask import Blueprint, request
 
 from flask_restful import Resource, Api
-from sqlalchemy import func, or_
+from sqlalchemy import func
 
 from app import db, cache
 from app.api.models import Clues
-from app.api.exceptions import LimitNotANumberError, LimitOverMaxError, \
-                               OffsetNotANumberError, OrderByInvalidError, \
-                               SortInvalidError, IdNotFoundError
+from app.api.exceptions import LimitNotANumberError, LimitOverMaxError, IdNotFoundError
 
 clues_blueprint = Blueprint('clues', __name__)
 api = Api(clues_blueprint)
@@ -34,6 +32,7 @@ def get_clues(limit, offset, order_by, sort):
         .limit(limit)
         .offset(offset)
         .all()]
+    
     if sort == 'desc':
         return [clue.to_json() for clue in Clues.query
         .order_by(string_to_col[order_by].desc())
